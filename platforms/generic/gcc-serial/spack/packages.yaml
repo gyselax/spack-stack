@@ -9,7 +9,7 @@ packages:
       - '~fortran'
     require:
       - one_of:
-          - 'target=x86_64'
+          - 'target=:x86_64_v3'
           - 'target=aarch64'
   c:
     prefer:
