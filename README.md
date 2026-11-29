@@ -73,7 +73,7 @@ takes hours: run it inside `tmux` or `screen`, or in a batch job):
 ./install.sh --platform <site> --arch <arch> --project <project> [--project ...] [options]
 
   --project <project>      repeat it, or give a comma-separated list, for several
-  --step <step>            all (default) | spack | env | concretize | install
+  --step <step>            all (default) | spack | env | concretize | install | gc
   --force                  delete and recreate the environments that already exist
 ```
 
@@ -85,7 +85,8 @@ The environment is named after `environment-name.txt`, for example
 | `spack` | clone Spack (`spack-version.txt`) into the platform's prefix, `spack bootstrap now` |
 | `env` | (re)create the environment, copy in the project and platform files, `spack repo update`, detect system packages if the platform asks for it |
 | `concretize` | concretize, print the specs and the `spack.lock` checksum |
-| `install` | build and install |
+| `install` | build and install, keeping every package built in the build cache of the Spack instance |
+| `gc` | only with `--step gc`, and without `--project`: remove the build-only dependencies and what no environment needs any more (see below) |
 
 - **Several projects:** `--project a --project b`, or `--project a,b`, builds one
   environment per project, one after the other, with the same Spack (installed
@@ -99,6 +100,17 @@ The environment is named after `environment-name.txt`, for example
   anything is built, if the environment of the current version of any of the
   projects already exists. Pass `--force` to delete and recreate them,
   or bump `version.txt` to build new ones next to them.
+- **Build cache and clean-up:** each Spack instance has a build cache,
+  `<Spack prefix>/buildcache`, declared in the instance's configuration (site
+  scope), so every environment uses it. Every package built is pushed there as
+  soon as it is installed, build dependencies included, and Spack installs from
+  it instead of building again. This makes the install tree safe to clean:
+  `./install.sh --platform <site> --arch <arch> --step gc` first saves what the
+  environments use in the build cache, then removes the build-only dependencies
+  (CMake, Ninja, autotools, ...) and the packages that no environment needs to
+  run, e.g. those of deleted environments. A later install that needs them again
+  takes them from the build cache in seconds. The build cache only grows: `spack buildcache prune --keeplist <file>
+  gysela-buildcache` removes the packages whose hash is not in `<file>`.
 - **Permissions:** at the end, every file you own under the Spack prefix is given
   to the platform's group and made group-readable and writable, so that the
   install can be shared.

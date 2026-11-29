@@ -17,7 +17,16 @@
 #   spack        clone Spack and bootstrap it                 (needs internet)
 #   env          (re)create the environment, update repos, detect system packages (needs internet)
 #   concretize   concretize the environment
-#   install      build and install                            (needs internet)
+#   install      build and install                            (needs internet, for sources)
+#                and keep every package built in the build cache of the Spack
+#                instance (local: no internet needed for it)
+#   gc           only with `--step gc`, for the whole Spack instance (--project is
+#                not needed): remove the build-only dependencies and what no
+#                environment needs, after saving them in the build cache (no internet)
+#
+# Build cache: ${GYSELA_SPACK_PREFIX}/buildcache, one per Spack instance. Packages
+# found there are installed from it instead of being built again, e.g. build
+# dependencies removed by the gc step.
 
 # Ensures the script is not being sourced
 if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
@@ -53,7 +62,8 @@ Options:
   --arch <arch>            a sub-directory of platforms/<site>/ (e.g. mi250, h100)
   --project <project>      one of: $(list_dirs "${TOOLCHAIN_ROOT}/projects" spack.yaml)
                            (repeat it, or give a comma-separated list, for several)
-  --step <step>            all (default) | spack | env | concretize | install
+  --step <step>            all (default) | spack | env | concretize | install | gc
+                           (all: spack, env, concretize, install; gc: only by itself)
   --force                  delete and recreate the environments that already exist
   -h, --help               show this help
 EOF
@@ -77,10 +87,11 @@ while [[ $# -gt 0 ]]; do
     esac
 done
 
-[[ -n "${platform}" && -n "${arch}" && ${#projects[@]} -gt 0 ]] \
+# The gc step works on the whole Spack instance: no project
+[[ -n "${platform}" && -n "${arch}" && ( ${#projects[@]} -gt 0 || "${step}" == gc ) ]] \
     || { usage >&2; die "--platform, --arch and --project are required"; }
 case "${step}" in
-    all|spack|env|concretize|install) ;;
+    all|spack|env|concretize|install|gc) ;;
     *) die "invalid --step '${step}'" ;;
 esac
 
@@ -94,7 +105,7 @@ for f in externals.yaml packages.yaml; do
     [[ -f "${conf_dir}/${f}" ]] || die "missing ${conf_dir}/${f}"
 done
 # Each project once, in the order given
-mapfile -t projects < <(printf '%s\n' "${projects[@]}" | awk 'NF && !seen[$0]++')
+mapfile -t projects < <(printf '%s\n' "${projects[@]+"${projects[@]}"}" | awk 'NF && !seen[$0]++')
 for p in "${projects[@]}"; do
     [[ -f "${TOOLCHAIN_ROOT}/projects/${p}/spack.yaml" ]] \
         || die "unknown project '${p}' (available: $(list_dirs "${TOOLCHAIN_ROOT}/projects" spack.yaml))"
@@ -117,6 +128,10 @@ set -u
 : "${GYSELA_SPACK_PREFIX:?not set by ${platform}/site.sh}"
 
 version="$(tr -d '[:space:]' < "${TOOLCHAIN_ROOT}/version.txt")"
+
+# Build cache of the Spack instance, shared by all its environments
+buildcache_name="gysela-buildcache"
+buildcache_dir="${GYSELA_SPACK_PREFIX}/buildcache"
 
 # Environment name of a project: the naming rule lives in environment-name.txt
 # only (activate.sh reads it too)
@@ -205,9 +220,58 @@ step_concretize() {
     sha256sum "${lock}"
 }
 
+# Declare the build cache in the configuration of the Spack instance (site scope),
+# for every environment: each package built is pushed to it once installed
+ensure_buildcache() {
+    if ! spack mirror list --scope site | grep -q "^${buildcache_name}[[:space:]]"; then
+        info "Build cache of the Spack instance: ${buildcache_dir}"
+        mkdir --parents "${buildcache_dir}"
+        spack mirror add --scope site --type binary --unsigned --autopush \
+            "${buildcache_name}" "file://${buildcache_dir}"
+    fi
+}
+
+# Push the packages of an environment, build dependencies included, that are
+# not in the build cache yet (installed before it existed), and update its index
+push_to_buildcache() {
+    spack -e "$1" buildcache push --unsigned --with-build-dependencies --allow-missing \
+        --update-index "${buildcache_name}"
+}
+
 step_install() {
     load_spack
-    spack -e "${env_name}" install --jobs "${GYSELA_SPACK_JOBS}"
+    ensure_buildcache
+    local status=0
+    spack -e "${env_name}" install --jobs "${GYSELA_SPACK_JOBS}" || status=$?
+    # Also after a failure: what was built is kept
+    push_to_buildcache "${env_name}" || warn "could not push ${env_name} to ${buildcache_dir}"
+    return "${status}"
+}
+
+step_gc() {
+    load_spack
+    ensure_buildcache
+    local e envs
+    mapfile -t envs < <(spack env list | awk "NF {print \$1}")
+    # Without environment, everything would be removed
+    [[ ${#envs[@]} -gt 0 ]] || { warn "no environment in ${GYSELA_SPACK_PREFIX}: nothing removed"; return 0; }
+    # Nothing is removed that is not in the build cache
+    for e in "${envs[@]}"; do
+        info "Saving ${e} in the build cache"
+        push_to_buildcache "${e}"
+    done
+    # spack gc keeps what any environment needs to run, wherever it is run from;
+    # but it can only remove packages whose repository (namespace) it knows, and
+    # the projects declare theirs: run it from the environments, one after the
+    # other, until one of them knows all that is left to remove
+    info "Removing what no environment needs to run"
+    for e in "${envs[@]}"; do
+        if spack -e "${e}" gc --except-any-environment --yes-to-all; then
+            return 0
+        fi
+        warn "could not remove everything from ${e}, trying from another environment"
+    done
+    warn "some packages could not be removed: their repositories are in no environment"
 }
 
 fix_permissions() {
@@ -231,6 +295,10 @@ fi
 # Spack is shared by all the projects
 if [[ " ${steps[*]} " == *" spack "* ]]; then
     step_spack
+fi
+if [[ "${step}" == gc ]]; then
+    step_gc
+    exit 0
 fi
 
 # Before building anything, refuse if an environment would be overwritten
