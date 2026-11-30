@@ -4,8 +4,8 @@ packages:
     permissions:
       read: world
       write: group
-    target:
-      - 'zen4'
+    prefer:
+      - 'target=x86_64_v3'
   c:
     prefer:
       - 'gcc@13.3'
@@ -17,12 +17,15 @@ packages:
       - 'gcc@13.3'
   ginkgo:
     require:
+      - 'target=zen4'
       - '+openmp'
   kokkos:
     require:
+      - 'target=zen4'
       - '+openmp'
   kokkos-fft:
     require:
+      - 'target=zen4'
       - 'host_backend=fftw-openmp'
   lapack:
     require:
@@ -30,3 +33,6 @@ packages:
   mpi:
     require:
       - 'cray-mpich'
+  openblas:
+    require:
+      - 'target=zen4'

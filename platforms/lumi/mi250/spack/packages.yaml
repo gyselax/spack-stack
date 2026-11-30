@@ -4,8 +4,8 @@ packages:
     permissions:
       read: world
       write: group
-    target:
-      - 'x86_64_v3'
+    prefer:
+      - 'target=x86_64_v3'
   c:
     prefer:
       - 'gcc@14.2'
@@ -17,15 +17,19 @@ packages:
       - 'gcc@14.2'
   ginkgo:
     require:
+      - 'target=zen3'
       - '~openmp +rocm amdgpu_target=gfx90a'
   kokkos:
     require:
+      - 'target=zen3'
       - '~openmp +rocm amdgpu_target=gfx90a'
   kokkos-fft:
     require:
+      - 'target=zen3'
       - 'host_backend=fftw-serial'
   kokkos-kernels:
     require:
+      - 'target=zen3'
       - '~shared'
   lapack:
     require:
@@ -33,3 +37,6 @@ packages:
   mpi:
     require:
       - 'cray-mpich'
+  openblas:
+    require:
+      - 'target=zen3'

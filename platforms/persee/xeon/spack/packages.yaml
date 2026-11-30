@@ -4,9 +4,8 @@ packages:
     permissions:
       read: world
       write: group
-    target:
-      - 'cascadelake'
     prefer:
+      - 'target=x86_64_v3'
       - '~fortran'
       - '~mpi'
       - '+openmp'
@@ -21,15 +20,19 @@ packages:
       - 'gcc@13.2'
   ginkgo:
     require:
+      - 'target=cascadelake'
       - '+openmp'
   kokkos:
     require:
+      - 'target=cascadelake'
       - '+openmp'
   kokkos-fft:
     require:
+      - 'target=cascadelake'
       - 'host_backend=fftw-openmp'
   kokkos-kernels:
     require:
+      - 'target=cascadelake'
       - '~shared'
   lapack:
     require:
@@ -37,3 +40,6 @@ packages:
   mpi:
     require:
       - 'openmpi@5.0'
+  openblas:
+    require:
+      - 'target=cascadelake'
