@@ -6,9 +6,6 @@ packages:
       write: group
     prefer:
       - 'target=x86_64_v3'
-      - '~fortran'
-      - '~mpi'
-      - '+openmp'
   c:
     prefer:
       - 'gcc@13.2'
