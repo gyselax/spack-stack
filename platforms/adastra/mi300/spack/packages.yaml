@@ -12,6 +12,9 @@ packages:
   cxx:
     prefer:
       - 'gcc@13.3'
+  fortran:
+    prefer:
+      - 'gcc@13.3'
   ginkgo:
     require:
       - '~openmp +rocm amdgpu_target=gfx942'

@@ -16,6 +16,9 @@ packages:
   cxx:
     prefer:
       - 'gcc@13.2'
+  fortran:
+    prefer:
+      - 'gcc@13.2'
   ginkgo:
     require:
       - '+openmp'
