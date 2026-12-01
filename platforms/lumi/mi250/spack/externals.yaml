@@ -106,7 +106,7 @@ packages:
     buildable: false
     externals:
       - prefix: /appl/lumi/SW/LUMI-25.09/G/EB/rocm/6.4.4
-        spec: llvm-amdgpu@6.4.3/llvm
+        spec: llvm-amdgpu@6.4.3
         extra_attributes:
           compilers:
             c: /appl/lumi/SW/LUMI-25.09/G/EB/rocm/6.4.4/llvm/bin/clang
