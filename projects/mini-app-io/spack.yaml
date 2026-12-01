@@ -26,6 +26,8 @@ spack:
     - py-xarray@2026.4 +io
   concretizer:
     reuse: false
+    targets:
+      host_compatible: false
     unify: true
   repos:
     patches:

@@ -46,6 +46,8 @@ spack:
     - kokkos-tools@5.2
   concretizer:
     reuse: false
+    targets:
+      host_compatible: false
     unify: true
   packages:
     hdf5:
