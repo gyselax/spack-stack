@@ -28,7 +28,7 @@ spack:
 
     - py-h5py@3.16
     - py-imageio@2.37
-    - py-matplotlib@3.11
+    - py-matplotlib@3.11 backend=tkagg
     - py-numpy@2.4
     - py-pyyaml@6.0
     - py-scipy@1.17

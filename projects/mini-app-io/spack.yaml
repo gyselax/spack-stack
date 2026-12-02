@@ -18,7 +18,7 @@ spack:
     - py-deisa-dask
     - py-distributed
     - py-h5py@3.16
-    - py-matplotlib@3.11
+    - py-matplotlib@3.11 backend=tkagg
     - py-mpi4py
     - py-numpy@2.4
     - py-pandas

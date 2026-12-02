@@ -32,7 +32,7 @@ spack:
     - py-gysmc@git.f62d25275b7695c78f95d7aca51cbe679a1ef8b1=main
     - py-h5py@3.16
     - py-imageio@2.37
-    - py-matplotlib@3.11
+    - py-matplotlib@3.11 backend=tkagg
     - py-mpi4py@4.1
     - py-netcdf4@1.7 +mpi
     - py-numexpr@2.14

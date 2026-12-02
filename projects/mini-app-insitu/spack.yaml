@@ -21,7 +21,7 @@ spack:
     - py-distributed@2025.5.0
     - py-h5py +mpi
     - py-iops-benchmark +bayesian
-    - py-matplotlib
+    - py-matplotlib backend=tkagg
     - py-mpi4py
     - py-numpy
     - py-pyyaml
