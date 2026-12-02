@@ -92,6 +92,11 @@ packages:
     externals:
       - prefix: /appl/lumi/SW/LUMI-25.09/G/EB/rocm/6.4.4
         spec: hipsparse@6.4.3
+  hipsparselt:
+    buildable: false
+    externals:
+      - prefix: /appl/lumi/SW/LUMI-25.09/G/EB/rocm/6.4.4
+        spec: hipsparselt@6.4.3
   hsakmt-roct:
     buildable: false
     externals:

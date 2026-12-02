@@ -90,6 +90,11 @@ packages:
     externals:
       - prefix: /opt/rocm-6.3.3
         spec: hipsparse@6.3.3
+  hipsparselt:
+    buildable: false
+    externals:
+      - prefix: /opt/rocm-6.3.3
+        spec: hipsparselt@6.3.3
   hsakmt-roct:
     buildable: false
     externals:
