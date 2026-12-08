@@ -17,16 +17,21 @@
 #   spack        clone Spack and bootstrap it                 (needs internet)
 #   env          (re)create the environment, update repos, detect system packages (needs internet)
 #   concretize   concretize the environment
-#   install      build and install                            (needs internet, for sources)
-#                and keep every package built in the build cache of the Spack
-#                instance (local: no internet needed for it)
+#   install      install in a padded install tree, building what the build cache
+#                of the Spack instance lacks and pushing it, then install from
+#                the build cache into the real install tree (the padded one is
+#                emptied before)                              (needs internet, for sources)
 #   gc           only with `--step gc`, for the whole Spack instance (--project is
-#                not needed): remove the build-only dependencies and what no
-#                environment needs, after saving them in the build cache (no internet)
+#                not needed): remove what no environment needs to run, e.g. the
+#                packages of deleted environments (no internet)
 #
-# Build cache: ${GYSELA_SPACK_PREFIX}/buildcache, one per Spack instance. Packages
-# found there are installed from it instead of being built again, e.g. build
-# dependencies removed by the gc step.
+# Build cache: ${GYSELA_SPACK_PREFIX}/buildcache-padded-<length>, one per Spack
+# instance. Packages are built in a temporary install tree whose path is padded to
+# GYSELA_SPACK_PADDED_LENGTH characters (default 256), pushed to the build cache,
+# then installed from it into the real install tree: binaries built with a long
+# path can be relocated to any shorter one, so the build cache can be used from
+# other install trees (another instance, another site, a container), and the real
+# install tree never holds build-only dependencies (CMake, Ninja, autotools...).
 
 # Ensures the script is not being sourced
 if [[ "${BASH_SOURCE[0]}" != "${0}" ]]; then
@@ -129,9 +134,14 @@ set -u
 
 version="$(tr -d '[:space:]' < "${TOOLCHAIN_ROOT}/version.txt")"
 
-# Build cache of the Spack instance, shared by all its environments
-buildcache_name="gysela-buildcache"
-buildcache_dir="${GYSELA_SPACK_PREFIX}/buildcache"
+# Build cache of the Spack instance, shared by all its environments. It only
+# holds packages built in the padded install tree: a package built elsewhere has a
+# shorter path, which could not be relocated into the padded tree. The padding is
+# in its name, so that packages padded differently never mix.
+padded_length="${GYSELA_SPACK_PADDED_LENGTH:-256}"
+buildcache_name="gysela-buildcache-padded-${padded_length}"
+buildcache_dir="${GYSELA_SPACK_PREFIX}/buildcache-padded-${padded_length}"
+padded_root="${GYSELA_SPACK_PREFIX}/padded-tree"
 
 # Environment name of a project: the naming rule lives in environment-name.txt
 # only (activate.sh reads it too)
@@ -198,7 +208,7 @@ step_env() {
     env_dir="$(spack location --env "${env_name}")"
     cp "${project_yaml}" "${env_dir}/spack.yaml"
     mkdir --parents "${env_dir}/gysela"
-    cp -r "${conf_dir}"/. "${env_dir}/gysela/"
+    cp -R "${conf_dir}"/. "${env_dir}/gysela/"
 
     spack -e "${env_name}" repo update
 
@@ -221,31 +231,70 @@ step_concretize() {
 }
 
 # Declare the build cache in the configuration of the Spack instance (site scope),
-# for every environment: each package built is pushed to it once installed
+# for every environment, without autopush: only the padded install pushes to it.
+# Other build caches of ours (an older one, another padding) are no longer used.
 ensure_buildcache() {
-    if ! spack mirror list --scope site | grep -q "^${buildcache_name}[[:space:]]"; then
+    local m mirrors
+    for m in $(spack mirror list --scope site | awk '$1 ~ /^gysela-buildcache/ {print $1}'); do
+        if [[ "${m}" != "${buildcache_name}" ]]; then
+            warn "build cache ${m} no longer used (its files can be deleted)"
+            spack mirror remove --scope site "${m}"
+        fi
+    done
+    mirrors="$(spack mirror list --scope site)"
+    if ! grep -q "^${buildcache_name}[[:space:]]" <<< "${mirrors}"; then
         info "Build cache of the Spack instance: ${buildcache_dir}"
         mkdir --parents "${buildcache_dir}"
-        spack mirror add --scope site --type binary --unsigned --autopush \
+        spack mirror add --scope site --type binary --unsigned \
             "${buildcache_name}" "file://${buildcache_dir}"
     fi
 }
 
-# Push the packages of an environment, build dependencies included, that are
-# not in the build cache yet (installed before it existed), and update its index
-push_to_buildcache() {
-    spack -e "$1" buildcache push --unsigned --with-build-dependencies --allow-missing \
-        --update-index "${buildcache_name}"
+# Spack working on the padded install tree
+padded_spack() {
+    spack -c "config:install_tree:root:${padded_root}" \
+          -c "config:install_tree:padded_length:${padded_length}" "$@"
+}
+
+# The packages of the build cache can be relocated to install trees whose path
+# is at most as long as the padding
+check_padding() {
+    local root
+    root="$(spack -e "${env_name}" python -c 'print(__import__("spack.store").store.STORE.root)')"
+    if [[ ${#root} -gt ${padded_length} ]]; then
+        die "the install tree ${root} (${#root} characters) is longer than the padding" \
+            "(${padded_length}): set GYSELA_SPACK_PADDED_LENGTH in ${platform}/site.sh"
+    fi
 }
 
 step_install() {
     load_spack
+    # Before anything changes
+    check_padding
     ensure_buildcache
-    local status=0
-    spack -e "${env_name}" install --jobs "${GYSELA_SPACK_JOBS}" || status=$?
+    # 1. Install in the padded tree: what the build cache has is taken from it,
+    #    the rest is built, and pushed to the build cache
+    info "Installing ${env_name} in ${padded_root} (paths padded to ${padded_length})"
+    local status=0 pushed=0
+    padded_spack -e "${env_name}" install --jobs "${GYSELA_SPACK_JOBS}" || status=$?
     # Also after a failure: what was built is kept
-    push_to_buildcache "${env_name}" || warn "could not push ${env_name} to ${buildcache_dir}"
-    return "${status}"
+    padded_spack -e "${env_name}" buildcache push --unsigned --with-build-dependencies \
+        --allow-missing --update-index "${buildcache_name}" || pushed=$?
+    # On failure, the padded install tree is kept: the next run resumes from it
+    [[ "${status}" == 0 ]] || return "${status}"
+    [[ "${pushed}" == 0 ]] || die "could not push ${env_name} to ${buildcache_dir}" \
+        "(${padded_root} is kept: the next run pushes it again)"
+    # 2. Empty the padded tree, before filling the real one (the two trees never
+    #    take space and inodes at the same time): everything is in the build
+    #    cache now. --force skips the checks of what still needs a package
+    #    (environments, dependents): everything goes; -C gives the environment's
+    #    package repositories without activating it
+    info "Emptying ${padded_root}"
+    padded_spack -C "${env_name}" uninstall --all --force --yes-to-all \
+        || warn "could not empty ${padded_root} (the next install empties it)"
+    # 3. Install in the real tree, from the build cache only
+    info "Installing ${env_name} from the build cache"
+    spack -e "${env_name}" install --use-buildcache only --jobs "${GYSELA_SPACK_JOBS}"
 }
 
 step_gc() {
@@ -255,11 +304,6 @@ step_gc() {
     mapfile -t envs < <(spack env list | awk "NF {print \$1}")
     # Without environment, everything would be removed
     [[ ${#envs[@]} -gt 0 ]] || { warn "no environment in ${GYSELA_SPACK_PREFIX}: nothing removed"; return 0; }
-    # Nothing is removed that is not in the build cache
-    for e in "${envs[@]}"; do
-        info "Saving ${e} in the build cache"
-        push_to_buildcache "${e}"
-    done
     # spack gc keeps what any environment needs to run, wherever it is run from;
     # but it can only remove packages whose repository (namespace) it knows, and
     # the projects declare theirs: run it from the environments, one after the

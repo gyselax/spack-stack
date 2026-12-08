@@ -85,8 +85,8 @@ The environment is named after `environment-name.txt`, for example
 | `spack` | clone Spack (`spack-version.txt`) into the platform's prefix, `spack bootstrap now` |
 | `env` | (re)create the environment, copy in the project and platform files, `spack repo update`, detect system packages if the platform asks for it |
 | `concretize` | concretize, print the specs and the `spack.lock` checksum |
-| `install` | build and install, keeping every package built in the build cache of the Spack instance |
-| `gc` | only with `--step gc`, and without `--project`: remove the build-only dependencies and what no environment needs any more (see below) |
+| `install` | install in a padded install tree, building what the build cache of the Spack instance lacks and pushing it, then install from the build cache into the real install tree (see below) |
+| `gc` | only with `--step gc`, and without `--project`: remove what no environment needs to run any more |
 
 - **Several projects:** `--project a --project b`, or `--project a,b`, builds one
   environment per project, one after the other, with the same Spack (installed
@@ -100,17 +100,34 @@ The environment is named after `environment-name.txt`, for example
   anything is built, if the environment of the current version of any of the
   projects already exists. Pass `--force` to delete and recreate them,
   or bump `version.txt` to build new ones next to them.
-- **Build cache and clean-up:** each Spack instance has a build cache,
-  `<Spack prefix>/buildcache`, declared in the instance's configuration (site
-  scope), so every environment uses it. Every package built is pushed there as
-  soon as it is installed, build dependencies included, and Spack installs from
-  it instead of building again. This makes the install tree safe to clean:
-  `./install.sh --platform <site> --arch <arch> --step gc` first saves what the
-  environments use in the build cache, then removes the build-only dependencies
-  (CMake, Ninja, autotools, ...) and the packages that no environment needs to
-  run, e.g. those of deleted environments. A later install that needs them again
-  takes them from the build cache in seconds. The build cache only grows: `spack buildcache prune --keeplist <file>
-  gysela-buildcache` removes the packages whose hash is not in `<file>`.
+- **Build cache and install in two steps:** each Spack instance has a build
+  cache, `<Spack prefix>/buildcache-padded-256`, declared in the instance's
+  configuration (site scope), so every environment uses it. The `install` step
+  works in two steps: it first installs the environment in a temporary install
+  tree whose path is padded to 256 characters (`<Spack prefix>/padded-tree`),
+  taking from the build cache what it has, building the rest and pushing it to
+  the build cache; then it installs the environment from the build cache only
+  into the real install tree. So
+  - the build cache can be used from any install tree whose path is at most 256
+    characters long (another instance, another site, a container): binaries
+    built with a long path can be relocated to a shorter one, not the reverse;
+  - the real install tree never holds build-only dependencies (CMake, Ninja,
+    autotools, ...): installing from binaries does not need them;
+  - after a failed build, the padded tree is kept, and the next run resumes from
+    it; once everything is in the build cache, it is emptied with `spack
+    uninstall --all --force`,
+    before the real install, so that the two trees never take space and inodes
+    at the same time.
+
+  Only the padded build pushes to the build cache: a package installed elsewhere
+  (e.g. by `spack install` in an activated environment) has a shorter path, which
+  could not be relocated into the padded tree. The install tree must be at most as
+  long as the padding, which `GYSELA_SPACK_PADDED_LENGTH` in `site.sh` changes
+  (with its own build cache). `./install.sh --platform <site> --arch <arch> --step
+  gc` removes the packages that no environment needs to run, e.g. those of
+  deleted environments. The build cache only grows: `spack buildcache prune
+  --keeplist <file> gysela-buildcache-padded-256` removes the packages whose hash
+  is not in `<file>`.
 - **Permissions:** at the end, every file you own under the Spack prefix is given
   to the platform's group and made group-readable and writable, so that the
   install can be shared.
@@ -286,6 +303,7 @@ and optionally:
 
 | Variable | Meaning |
 |---|---|
+| `GYSELA_SPACK_PADDED_LENGTH` | optional: padding of the install paths of the packages built (default 256), at least the length of the install tree's path |
 | `GYSELA_DETECT_EXTERNALS` | packages to detect with `spack external find` instead of describing them in `externals.yaml` (`local` uses `gcc`) |
 
 Start from the closest existing `site.sh`. Keep the check that refuses to run it
