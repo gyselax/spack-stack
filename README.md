@@ -21,6 +21,8 @@ Spack environment (one per project, several projects at once if needed), and
 ```
 install.sh                  build an environment (Spack, concretize, install)
 activate.sh                 activate an installed environment (to be sourced)
+generate-environments.sh    write every environment as one self-contained spack.yaml
+generate.py                 the merge of one environment (run by spack python)
 version.txt                 toolchain version, part of every environment name
 spack-version.txt           Spack version used on every platform
 environment-name.txt        naming rule of the environments: {project}-{arch}-{version}
@@ -243,6 +245,31 @@ docker run --rm -v "$PWD":/src -w /src ghcr.io/gyselax/gyselalibxx:gcc-openmp \
   `LLVM_VERSION` (23 by default) from [apt.llvm.org](https://apt.llvm.org).
 - **Another image:** add the project or the architecture to the `matrix` of the
   workflow, and to its `paths`.
+
+## Published environments
+
+The workflow `.github/workflows/environments.yaml` generates the Spack
+environment of every project on every platform and architecture as one
+self-contained `spack.yaml`, `<project>-<site>-<arch>.yaml`: the project's
+`spack.yaml` and the files of `platforms/<site>/<arch>/spack/` merged, without
+`include:`. Each file starts with what it was generated from and how to create
+its environment:
+
+```bash
+spack env create gyselalibxx-h100-v2026-11-30-0 gyselalibxx-jean-zay-h100.yaml
+```
+
+- **Releases:** pushing a tag `v*` that matches `version.txt` publishes the
+  files, with their checksums (`SHA256SUMS`), as assets of the release. An asset
+  already published is never replaced.
+- **Checks:** pull requests and pushes to `main` generate them too, as a
+  workflow artifact, so that an invalid platform or project file shows up before
+  a release.
+- **Locally:** `./generate-environments.sh <output-dir>`, with Spack
+  (`spack-version.txt`) loaded. `generate.py` merges only the scopes of the
+  environment (its `spack.yaml` and what it includes), with Spack's rules:
+  Spack's defaults and the site and user configuration of the machine that
+  generates them are left out, so that each machine keeps its own.
 
 ## Workarounds for Spack limitations
 
