@@ -59,7 +59,7 @@ spack:
   repos:
     patches:
       git: https://github.com/gyselax/spack.git
-      commit: b3abdc655043e440cb9f53b089022b597e35ccd0
+      commit: 44ae4e1956634bd276ca4b210f52e8efa4cfe1b3
       destination: repos/gysela-patches
     builtin:
       tag: v2026.10.1
