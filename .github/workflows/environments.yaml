@@ -1,0 +1,100 @@
+---
+name: Spack environments
+
+# Generate the self-contained spack.yaml of every project on every platform and
+# architecture (generate-environments.sh). Pull requests and pushes to main keep
+# them as a workflow artifact, to check them; a tag v* publishes them as assets
+# of its release, which must match version.txt. Assets already published are
+# never replaced.
+
+# yamllint disable-line rule:truthy
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/environments.yaml'
+      - 'environment-name.txt'
+      - 'generate-environments.sh'
+      - 'generate.py'
+      - 'platforms/**'
+      - 'projects/**'
+      - 'spack-version.txt'
+      - 'version.txt'
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate:
+    name: Generate the environments
+    runs-on: ubuntu-latest
+    env:
+      # Only the configuration of the environments: nothing from the runner's home
+      SPACK_DISABLE_LOCAL_CONFIG: 'true'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Spack
+        run: |
+          git clone --depth 1 --branch "v$(tr -d '[:space:]' < spack-version.txt)" \
+            https://github.com/spack/spack.git "${RUNNER_TEMP}/spack"
+          echo "SPACK_USER_CACHE_PATH=${RUNNER_TEMP}/spack-cache" >> "${GITHUB_ENV}"
+
+      - name: Generate
+        run: |
+          . "${RUNNER_TEMP}/spack/share/spack/setup-env.sh"
+          ./generate-environments.sh environments
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: environments
+          path: environments/
+          if-no-files-found: error
+
+  publish:
+    name: Publish with the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: generate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the tag against version.txt
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version="$(tr -d '[:space:]' < version.txt)"
+          if [[ "${TAG}" != "${version}" ]]; then
+            echo "::error::tag ${TAG} does not match version.txt (${version})"
+            exit 1
+          fi
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: environments
+          path: environments
+
+      # Without --clobber, an asset that already exists is not replaced: the
+      # upload fails instead
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if ! gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release create "${TAG}" --verify-tag --title "${TAG}" \
+              --notes "Spack environments of spack-stack ${TAG}: one file per project, site and architecture."
+          fi
+          gh release upload "${TAG}" environments/*
