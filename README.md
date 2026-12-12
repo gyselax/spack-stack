@@ -23,6 +23,7 @@ install.sh                  build an environment (Spack, concretize, install)
 activate.sh                 activate an installed environment (to be sourced)
 version.txt                 toolchain version, part of every environment name
 spack-version.txt           Spack version used on every platform
+spack-patches/<version>/    fixes applied to that Spack version (spack-patches/apply.sh)
 environment-name.txt        naming rule of the environments: {project}-{arch}-{version}
 cmake/CMakePresets.json     CMake presets to build a project against an environment
 projects/<project>/
@@ -82,7 +83,7 @@ The environment is named after `environment-name.txt`, for example
 
 | Step | What it does |
 |---|---|
-| `spack` | clone Spack (`spack-version.txt`) into the platform's prefix, `spack bootstrap now` |
+| `spack` | clone Spack (`spack-version.txt`) into the platform's prefix, apply `spack-patches/<version>/`, `spack bootstrap now` |
 | `env` | (re)create the environment, copy in the project and platform files, `spack repo update`, detect system packages if the platform asks for it |
 | `concretize` | concretize, print the specs and the `spack.lock` checksum |
 | `install` | install in a padded install tree, building what the build cache of the Spack instance lacks and pushing it, then install from the build cache into the real install tree (see below) |
@@ -283,6 +284,18 @@ date: whoever can write the cache can run code in your Python processes.
 `LD_LIBRARY_PATH` when activating an environment, so `activate.sh` does it for
 Kokkos Tools, whose libraries are loaded at run time.
 
+**6. Fixes not released yet.** `spack-patches/<version>/` holds patches for
+that Spack version, applied by the `spack` step (and the Docker image) in name
+order; already applied ones are skipped, so `--step spack` also patches an
+existing Spack. For 1.2.2:
+
+- `0001-uninstall-specs-from-unregistered-repos.patch`: `spack uninstall` and
+  `spack gc` failed with `Unknown namespace: patches` on packages installed from
+  a repository that only an environment declared (e.g. `gysela-patches`), once
+  that environment is deleted. Backport of
+  [spack#52743](https://github.com/spack/spack/pull/52743), already in Spack's
+  develop branch.
+
 ## Adding a platform or an architecture
 
 A platform is a computer (or site); an architecture is a kind of node on it. A
@@ -385,6 +398,7 @@ directory name.
   and existing users and job scripts are not disturbed.
 - **New Spack version:** change `spack-version.txt`. Since the prefix contains
   the version, every platform then gets a new Spack, and `--step spack` (or a
-  full run) clones it.
+  full run) clones it. Move the patches of `spack-patches/` that the new version
+  still needs to its own directory.
 - **New package repositories:** update the `commit` and `tag` in the projects'
   `repos:` sections.

@@ -39,8 +39,10 @@ RUN /opt/install-packages.sh "${ARCH:?}" \
       bzip2 ca-certificates curl file g++ gfortran git gzip make patch \
       python3 tar unzip xz-utils zstd
 
+COPY spack-patches/ /opt/spack-patches/
 RUN : "${PROJECT:?}" "${ARCH:?}" "${SPACK_VERSION:?}" \
- && git clone --depth 1 --branch "v${SPACK_VERSION}" https://github.com/spack/spack.git /opt/spack
+ && git clone --depth 1 --branch "v${SPACK_VERSION}" https://github.com/spack/spack.git /opt/spack \
+ && /opt/spack-patches/apply.sh /opt/spack "${SPACK_VERSION}"
 
 # The environment: the project's spack.yaml, the platform files where it includes them
 COPY projects/${PROJECT}/spack.yaml /opt/env/spack.yaml

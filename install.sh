@@ -14,7 +14,7 @@
 # "<project>-<arch>-<version>" (version.txt). Activate it with activate.sh.
 #
 # Steps (run in this order by default, `--step` runs only one):
-#   spack        clone Spack and bootstrap it                 (needs internet)
+#   spack        clone Spack, apply spack-patches/, bootstrap  (needs internet)
 #   env          (re)create the environment, update repos, detect system packages (needs internet)
 #   concretize   concretize the environment
 #   install      install in a padded install tree, building what the build cache
@@ -186,6 +186,8 @@ step_spack() {
         git clone --branch "v${GYSELA_SPACK_VERSION}" --depth 1 \
             https://github.com/spack/spack.git "${GYSELA_SPACK_PREFIX}"
     fi
+    # Fixes not released yet for this Spack version (also applied to an existing Spack)
+    "${TOOLCHAIN_ROOT}/spack-patches/apply.sh" "${GYSELA_SPACK_PREFIX}" "${GYSELA_SPACK_VERSION}"
     load_spack
     # Must happen on a node with internet access
     spack bootstrap now
