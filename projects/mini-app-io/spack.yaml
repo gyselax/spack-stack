@@ -13,6 +13,7 @@ spack:
     - mpi
     - paraconf
     - pdi
+    - hdf5 +shared +mpi +subfiling
     - pdiplugin-decl-hdf5@1.11 +mpi
     - pdiplugin-decl-netcdf@1.11 +mpi
     - pdiplugin-mpi@1.11
