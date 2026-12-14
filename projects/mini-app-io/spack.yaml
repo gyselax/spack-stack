@@ -13,7 +13,6 @@ spack:
     - mpi
     - paraconf
     - pdi
-    - hdf5 +shared +mpi +subfiling
     - pdiplugin-decl-hdf5@1.11 +mpi
     - pdiplugin-decl-netcdf@1.11 +mpi
     - pdiplugin-mpi@1.11
@@ -37,6 +36,12 @@ spack:
     targets:
       host_compatible: false
     unify: true
+  packages:
+    hdf5:
+      require:
+        - '+subfiling'
+        - '+mpi'
+        - '+shared'
   repos:
     patches:
       git: https://github.com/gyselax/spack.git
