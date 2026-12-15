@@ -13,6 +13,13 @@ spack:
     - mpi
     - paraconf@1.0
     - pdi@1.11
+    - pdiplugin-decl-hdf5@1.11 +mpi
+    - pdiplugin-decl-netcdf@1.11 +mpi
+    - pdiplugin-mpi@1.11
+    - pdiplugin-pycall@1.11
+    - pdiplugin-set-value@1.11
+    - pdiplugin-trace@1.11
+    - python
 
     - py-dask
     - py-deisa-dask@0.7.0
@@ -27,7 +34,7 @@ spack:
     - py-pyyaml
     - py-scikit-learn
     - py-tqdm
-    - py-xarray +io
+    - py-xarray +io +parallel
   concretizer:
     reuse: false
     targets:
