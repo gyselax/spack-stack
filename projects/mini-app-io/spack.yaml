@@ -41,7 +41,6 @@ spack:
       require:
         - '+subfiling'
         - '+mpi'
-        - '+shared'
   repos:
     patches:
       git: https://github.com/gyselax/spack.git
