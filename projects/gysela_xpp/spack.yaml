@@ -42,7 +42,7 @@ spack:
     - py-scipy@1.17
     - py-sympy@1.14
     - py-xarray@2026.4 +io +parallel
-    - py-deisa-dask@0.7.0
+    - py-deisa-dask@0.7
 
     - kokkos-tools@5.2
   concretizer:
