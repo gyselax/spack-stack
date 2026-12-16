@@ -9,3 +9,4 @@ env_vars:
     GYSELA_Fortran_COMPILER: "amdflang"
     GYSELA_CXX_FLAGS: "-Wall -Wextra -Wpedantic -Wcast-align -Wformat=2 -Winit-self -Woverloaded-virtual -Wsign-promo -Wstrict-aliasing -Wdisabled-optimization -Wtautological-compare -Wpacked -Wunreachable-code -Wno-sign-compare -Wno-unused-parameter -Wno-unused-but-set-variable"
     GYSELA_EXE_LINKER_FLAGS: "-L/opt/cray/pe/mpich/9.0.1/gtl/lib -lmpi_gtl_hsa"
+    GYSELA_BUILD_RPATH: "/opt/cray/pe/mpich/9.0.1/gtl/lib"
