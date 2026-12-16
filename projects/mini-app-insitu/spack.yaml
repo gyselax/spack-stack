@@ -65,7 +65,7 @@ spack:
       destination: repos/deisa
     patches:
       git: https://github.com/gyselax/spack.git
-      commit: 44ae4e1956634bd276ca4b210f52e8efa4cfe1b3
+      commit: a28281daf10a41dd1a57fe245d8592397c9e0791
       destination: repos/gysela-patches
     builtin:
       tag: v2026.10.1
