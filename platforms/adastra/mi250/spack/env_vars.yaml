@@ -9,3 +9,7 @@ env_vars:
     GYSELA_Fortran_COMPILER: "amdflang"
     GYSELA_CXX_FLAGS: "-Wall -Wextra -Wpedantic -Wcast-align -Wformat=2 -Winit-self -Woverloaded-virtual -Wsign-promo -Wstrict-aliasing -Wdisabled-optimization -Wtautological-compare -Wpacked -Wunreachable-code -Wno-sign-compare -Wno-unused-parameter -Wno-unused-but-set-variable"
     GYSELA_EXE_LINKER_FLAGS: "-L/opt/cray/pe/mpich/9.1.0/gtl/lib -lmpi_gtl_hsa"
+    GYSELA_BUILD_RPATH: "/opt/cray/pe/mpich/9.1.0/gtl/lib"
+    GTL_DISABLE_HSA_IPC_SIGNAL_CACHE: 0
+    GTL_ENABLE_HSA_IPC_SIGNAL_CACHE: 1
+    HSA_ENABLE_IPC_MODE_LEGACY: 1
