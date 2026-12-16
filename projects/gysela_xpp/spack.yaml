@@ -29,6 +29,7 @@ spack:
     - python@3.14
 
     - py-dask@2026.3 +distributed
+    - py-deisa-dask@0.7
     - py-gysmc@git.f62d25275b7695c78f95d7aca51cbe679a1ef8b1=main
     - py-h5py@3.16
     - py-imageio@2.37
@@ -42,7 +43,6 @@ spack:
     - py-scipy@1.17
     - py-sympy@1.14
     - py-xarray@2026.4 +io +parallel
-    - py-deisa-dask@0.7
 
     - kokkos-tools@5.2
   concretizer:
@@ -58,10 +58,6 @@ spack:
       prefer:
         - '~performance'
   repos:
-    deisa:
-      git: https://github.com/deisa-project/spack.git
-      commit: 1f8cb0c9f6b7c5f84e8ba3cffb79bc7ba43ea266
-      destination: repos/deisa
     patches:
       git: https://github.com/gyselax/spack.git
       commit: 44ae4e1956634bd276ca4b210f52e8efa4cfe1b3
