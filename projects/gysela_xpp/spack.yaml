@@ -58,6 +58,10 @@ spack:
       prefer:
         - '~performance'
   repos:
+    deisa:
+      git: https://github.com/deisa-project/spack.git
+      commit: 1f8cb0c9f6b7c5f84e8ba3cffb79bc7ba43ea266
+      destination: repos/deisa
     patches:
       git: https://github.com/gyselax/spack.git
       commit: 44ae4e1956634bd276ca4b210f52e8efa4cfe1b3
