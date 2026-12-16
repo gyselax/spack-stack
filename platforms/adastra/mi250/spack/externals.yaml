@@ -33,179 +33,179 @@ packages:
   comgr:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: comgr@7.2.4
   hip:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hip@7.2.4
   hipblas:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipblas@7.2.4
   hipblaslt:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipblaslt@7.2.4
   hipblas-common:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipblas-common@7.2.4
   hipcub:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipcub@7.2.4
   hipfft:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipfft@7.2.4
   hipfort:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipfort@7.2.4
   hipify-clang:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipify-clang@7.2.4
   hiprand:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hiprand@7.2.4
   hipsolver:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipsolver@7.2.4
   hipsparse:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipsparse@7.2.4
   hipsparselt:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hipsparselt@7.2.4
   hsakmt-roct:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hsakmt-roct@7.2.4
   hsa-rocr-dev:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: hsa-rocr-dev@7.2.4
   llvm-amdgpu:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4/llvm
+      - prefix: /opt/AMD/rocm-7.2.4/llvm
         spec: llvm-amdgpu@7.2.4
         extra_attributes:
           compilers:
-            c: /opt/rocm-7.2.4/llvm/bin/clang
-            cxx: /opt/rocm-7.2.4/llvm/bin/clang++
+            c: /opt/AMD/rocm-7.2.4/llvm/bin/clang
+            cxx: /opt/AMD/rocm-7.2.4/llvm/bin/clang++
   miopen-hip:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: miopen-hip@7.2.4
   rccl:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rccl@7.2.4
   rocalution:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocalution@7.2.4
   rocblas:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocblas@7.2.4
   rocfft:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocfft@7.2.4
   rocm-cmake:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocm-cmake@7.2.4
   rocm-core:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocm-core@7.2.4
   rocm-smi:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocm-smi@7.2.4
   rocm-smi-lib:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocm-smi-lib@7.2.4
   rocprofiler-register:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocprofiler-register@7.2.4
   rocminfo:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocminfo@7.2.4
   rocprim:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocprim@7.2.4
   rocprofiler:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocprofiler@7.2.4
   rocprofiler-sdk:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocprofiler-sdk@7.2.4
   rocrand:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocrand@7.2.4
   rocsolver:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocsolver@7.2.4
   rocsparse:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocsparse@7.2.4
   rocthrust:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: rocthrust@7.2.4
   roctracer-dev:
     buildable: false
     externals:
-      - prefix: /opt/rocm-7.2.4
+      - prefix: /opt/AMD/rocm-7.2.4
         spec: roctracer-dev@7.2.4
